@@ -1,0 +1,30 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.28",
+  "version": "1.0.0",
+  "id": "c310cb1e-e347-45fd-a75b-faee679d24c8",
+  "developer": {
+    "name": "IJ Microsoft-Shell",
+    "websiteUrl": "https://github.com/ivanja81/ShellCowork",
+    "privacyUrl": "https://github.com/ivanja81/ShellCowork/blob/main/PRIVACY.md",
+    "termsOfUseUrl": "https://github.com/ivanja81/ShellCowork/blob/main/TERMS.md"
+  },
+  "name": {
+    "short": "Shell Impact MatchMaker",
+    "full": "Shell Impact MatchMaker for Copilot Cowork"
+  },
+  "description": {
+    "short": "Discover Shell use cases, compare Copilot surfaces and draft a handbook.",
+    "full": "Local validation draft for Shell employees and internal adoption teams. Three skills support evidence-led discovery, Copilot recommendations, upfront Cowork credit prediction as a static HTML brief built on Microsoft's published planning bands, and screened handbooks. Uses synthetic energy-workplace examples and explicit data and approval checks. Estimates depend on supplied evidence and are not guaranteed costs. The requested IJ Microsoft-Shell publisher label is not verified authorisation or endorsement. Publisher approval, live privacy and terms notices, Shell policy confirmation, and tenant import testing remain required before distribution."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#DD1D21",
+  "agentSkills": [
+    { "folder": "./skills/shell-platform-fit-survey" },
+    { "folder": "./skills/shell-platform-recommendation" },
+    { "folder": "./skills/shell-cowork-usecase-handbook" }
+  ]
+}

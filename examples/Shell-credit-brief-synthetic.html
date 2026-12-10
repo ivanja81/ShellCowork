@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en" data-brand="none" data-audience="internal" data-redact="off">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; base-uri 'none'; form-action 'none'; script-src 'unsafe-hashes' 'sha256-053NeivBPnuIq1XV5Uf2hmURcMYUd8/AmhLj0WYqDjs=' 'sha256-t19fxMiYLSgTOfr7imIOSO+4GF99q3nIveYcSdrDirE=' 'sha256-+Vxs/OOP4lvB6V9N6mdKSgu23EUfKDB5w+/LgbLAwzk=' 'sha256-T3UUQrrKJGyfId9NZcfwew5cjN1K0Hce2wtcF6iSVbI=' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU='">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cost forecast before deployment: Synthetic weekly project briefing</title>
+<style>
+/* Copied from the rich-html-report skill template (references/template.html): same layout,
+   type scale, components and print rules. Yellow and red are the colours of Shell's published logo; neutrals, the link
+   colour and status colours are the template's own. Light only: no dark palette is defined. The only scripts are the template's three blocks and the cost sliders. */
+:root{
+  color-scheme:light;
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#333333; --heading:#212121; --muted:#696969;
+  --line:#e2e5ea; --line-hi:#c9ced7;
+  --accent:#fbce07; --accent-soft:#fff8d9;
+  --slate:#404040; --focus:#335d7d; --red:#dd1d21; --soft:#eef0f3;
+  --good:#0b6a3f; --good-soft:#e6f4ec;
+  --warn:#8a5a00; --warn-soft:#fdf3e0;
+  --bad:#a4262c; --bad-soft:#fbeaeb;
+  --sans:arial,helvetica,sans-serif;
+  --mono:"Cascadia Code","SF Mono",ui-monospace,Consolas,monospace;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased}
+
+/* Classification banner: a fixed colour on purpose, never theme dependent. */
+.classification{position:sticky;top:0;z-index:50;background:#212121;color:#ffffff;text-align:center;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;padding:.45rem 1rem;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 1.4rem 5rem}
+header.head{position:relative;padding:2.4rem 0 1.6rem;border-bottom:1px solid var(--line)}
+/* The logo sits where the template places its lockup: the masthead, top right. */
+.shell-logo{position:absolute;top:2.4rem;right:0;width:64px;height:auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.kicker{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--slate);font-weight:700;margin:0 0 .5rem;padding-right:90px}
+h1,h2,h3,h4{color:var(--heading)}
+h1{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:0 0 .6rem;letter-spacing:-.02em;color:var(--red);max-width:26em;overflow-wrap:anywhere}
+.status{display:inline-block;margin:.5rem 0 0;padding:.25rem .75rem;border:1px solid var(--line-hi);border-radius:999px;background:var(--panel);color:var(--heading);font-size:.82rem;font-weight:700}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;color:var(--muted);font-size:.9rem;margin-top:.9rem}
+.meta b{color:var(--heading);font-weight:700}
+
+/* Contents: the template's pill bar; block 1 of the template fills it. */
+nav.toc{position:sticky;top:2rem;z-index:40;background:var(--bg);padding:.7rem 0;border-bottom:1px solid var(--line);margin-bottom:2rem}
+nav.toc ul{list-style:none;display:flex;flex-wrap:wrap;gap:.35rem;margin:0;padding:0 0 .2rem}
+nav.toc li{margin:0}
+nav.toc a{display:block;max-width:14rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;font-weight:600;text-decoration:none;color:var(--muted);padding:.3rem .7rem;border-radius:999px;border:1px solid var(--line-hi);background:var(--panel)}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--heading);border-color:var(--accent)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media (max-width:700px),(max-height:700px){
+  nav.toc{position:static}
+  nav.toc ul{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:.2rem}
+  nav.toc a{white-space:nowrap}
+}
+
+/* Template toolbar and contents behaviour (the scripts fill and drive them). */
+.toolbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:1.2rem 0 0}
+.btn{font:inherit;font-size:.83rem;font-weight:600;color:var(--heading);background:var(--panel);border:1px solid var(--line-hi);border-radius:999px;padding:.4rem .95rem;cursor:pointer}
+.btn:hover,.btn:focus-visible{border-color:var(--accent)}
+.btn:disabled{cursor:default;color:var(--muted)}
+.btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--heading)}
+.hint{color:var(--muted);font-size:.8rem}
+.print-hint{margin:.5rem 0 0}
+html[data-audience="customer"] #redact,html[data-audience="customer"] #sensCount{display:none}
+nav.toc a.active{color:var(--heading);border-color:var(--accent)}
+#tocList:empty{display:none}
+nav.toc:has(#tocList:empty){display:none}
+[data-sensitive="true"]{position:relative}
+html[data-redact="on"] [data-sensitive="true"]{filter:blur(6px);user-select:none;pointer-events:none}
+
+/* Sections */
+section{margin:0 0 2.6rem;scroll-margin-top:6.5rem}
+h2{font-size:1.28rem;line-height:1.3;margin:0 0 .9rem;letter-spacing:-.01em;display:flex;align-items:baseline;gap:.6rem}
+h2 .n{flex:none;font:600 .78rem/1 var(--mono);color:var(--heading);background:var(--accent-soft);border:1px solid var(--accent);padding:.32rem .5rem;border-radius:6px;letter-spacing:.04em;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sub{color:var(--muted);font-size:.92rem;margin:0 0 1.1rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1.15rem 1.3rem;min-width:0;overflow-wrap:break-word}
+.panel + .panel{margin-top:.7rem}
+.grid{display:grid;gap:.7rem;margin:.7rem 0}
+.grid .panel + .panel{margin-top:0}
+.g2{grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.verdict{background:var(--accent-soft);border:1px solid var(--line-hi);border-left:4px solid var(--accent);border-radius:var(--radius);padding:1.2rem 1.4rem;font-size:1.05rem}
+.verdict p:first-child{margin-top:0}
+.verdict p:last-child{margin-bottom:0}
+h3{font-size:.98rem;line-height:1.35;margin:0 0 .35rem}
+h4{font-size:.95rem;line-height:1.35;margin:0 0 .35rem}
+p{margin:.5rem 0}
+ul,ol{margin:.5rem 0;padding-left:1.25rem}
+li{margin:.3rem 0}
+.small,.note{font-size:.85rem;color:var(--muted)}
+.label{color:var(--muted)}
+.lead{font-size:1.15rem;line-height:1.5;color:var(--heading);margin:.8rem 0 0}
+
+/* Tables */
+.table-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin:.7rem 0}
+.panel .table-wrap{border:none;border-radius:0;margin:.5rem 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:break-word}
+th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+tbody tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;white-space:nowrap}
+td.nowrap{white-space:nowrap}
+.verdict .tag{vertical-align:2px;margin-right:.35rem}
+tr.hit td{background:var(--accent-soft)}
+tr.hit td:first-child{box-shadow:inset 3px 0 0 var(--accent);color:var(--heading);font-weight:700}
+
+/* Tags */
+.tag{display:inline-block;margin:0;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.2rem .5rem;border-radius:5px;white-space:nowrap;border:1px solid currentColor;background:var(--good-soft);color:var(--good)}
+.tag.partial{background:var(--warn-soft);color:var(--warn)}
+.tag.blocked{background:var(--bad-soft);color:var(--bad)}
+.tag.info{background:var(--soft);color:var(--slate)}
+.tag.tier{background:var(--accent-soft);color:var(--heading);border-color:var(--accent)}
+.tag.none{background:transparent;color:var(--muted);border-color:var(--line-hi)}
+
+/* Scenario cards */
+article{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin:0 0 1rem;overflow:hidden}
+.case{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;padding:.9rem 1.3rem;border-bottom:1px solid var(--line);box-shadow:inset 4px 0 0 var(--accent)}
+.case h3{margin:0}
+.case .tags{display:flex;flex-wrap:wrap;gap:.4rem}
+article{scroll-margin-top:6.5rem}
+.verdict ul{margin:.4rem 0 0}
+.matrix th,.matrix td{padding:.55rem .5rem}
+.overview td p{margin:0 0 .3rem}
+.overview td ul{margin:0}
+.risks td:first-child{width:22%}
+.risks td:last-child{width:36%}
+ol.actions a{color:var(--muted)}
+.case-body{padding:1rem 1.2rem;font-size:.94rem}
+.case-body .panel{background:var(--bg);border-color:var(--bg)}
+.prompt{border:1px solid var(--line);border-radius:var(--radius);margin:.7rem 0;background:var(--panel)}
+.prompt h4{margin:0;padding:.55rem 1rem;border-bottom:1px solid var(--line);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+pre{margin:0;padding:.9rem 1rem;white-space:pre-wrap;overflow-wrap:anywhere;font:.86rem/1.6 var(--mono);color:var(--ink)}
+.gaps,.assumptions{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--slate);border-radius:var(--radius);padding:.9rem 1.2rem;margin:.7rem 0}
+.gaps{border-left-color:var(--red)}
+.gaps > :first-child,.assumptions > :first-child{margin-top:0}
+.gaps > :last-child,.assumptions > :last-child{margin-bottom:0}
+
+/* Credit answer and figures */
+.answer{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.7rem;margin:.9rem 0 .7rem}
+.answer > div{min-width:0;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:var(--radius);padding:1.1rem 1.3rem}
+.answer .label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.answer .big{display:block;margin:.45rem 0 .3rem;font-size:2.1rem;line-height:1.15;font-weight:700;color:var(--heading);overflow-wrap:anywhere}
+.answer .small{display:block}
+
+/* Task ladder: CSS-only bars with fixed width and offset classes */
+.ladder{list-style:none;margin:.7rem 0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.ladder li{display:grid;grid-template-columns:9rem 1fr;gap:.5rem 1.1rem;align-items:center;margin:0;padding:.85rem 1.2rem;border-bottom:1px solid var(--line)}
+.ladder li:last-child{border-bottom:none}
+.ladder li.chosen{background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--accent)}
+.ladder .name{font-weight:700;color:var(--heading)}
+.ladder .name .small{font-weight:400}
+.ladder .track{position:relative;height:.7rem;background:var(--bg);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.ladder .fill{position:absolute;top:0;bottom:0;background:var(--line-hi);border-radius:999px}
+.ladder li.chosen .fill{background:var(--accent)}
+.ladder .fill.open{background:linear-gradient(90deg,var(--line-hi),var(--bg))}
+.ladder li.chosen .fill.open{background:linear-gradient(90deg,var(--accent),var(--accent-soft))}
+.ladder .desc{grid-column:2;font-size:.88rem}
+.w0{width:0%}.w5{width:5%}.w10{width:10%}.w15{width:15%}.w20{width:20%}.w25{width:25%}.w30{width:30%}.w35{width:35%}.w40{width:40%}.w45{width:45%}.w50{width:50%}.w55{width:55%}.w60{width:60%}.w65{width:65%}.w70{width:70%}.w75{width:75%}.w80{width:80%}.w85{width:85%}.w90{width:90%}.w95{width:95%}.w100{width:100%}
+.l0{left:0%}.l5{left:5%}.l10{left:10%}.l15{left:15%}.l20{left:20%}.l25{left:25%}.l30{left:30%}.l35{left:35%}.l40{left:40%}.l45{left:45%}.l50{left:50%}.l55{left:55%}.l60{left:60%}.l65{left:65%}.l70{left:70%}.l75{left:75%}.l80{left:80%}.l85{left:85%}.l90{left:90%}.l95{left:95%}
+
+/* What a month could cost: one bar per case on a shared scale */
+ol.bars{list-style:none;margin:.5rem 0 1.2rem;padding:.3rem 1.2rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+ol.bars li{display:grid;grid-template-columns:minmax(9rem,17rem) minmax(6rem,1fr) minmax(11rem,max-content);gap:.3rem 1.1rem;align-items:center;margin:0;padding:.7rem 0;border-bottom:1px solid var(--line)}
+ol.bars li:last-child{border-bottom:none}
+ol.bars .name{font-weight:600;color:var(--heading)}
+ol.bars .track{position:relative;height:.9rem;background:var(--bg);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+ol.bars .fill{position:absolute;top:0;bottom:0;background:var(--slate);border-radius:999px}
+ol.bars li.expected .fill{background:var(--accent)}
+ol.bars .fill.open{background:linear-gradient(90deg,var(--slate),var(--bg))}
+ol.bars .val{text-align:right}
+ol.bars .val strong{color:var(--heading);white-space:nowrap}
+ol.bars .val .small{display:block}
+ol.bars .name a{color:inherit;text-decoration-color:var(--line-hi);text-underline-offset:3px}
+/* Cost before deployment inside a scenario card: the calculator's cards and chart */
+.case-body .panel.cost{background:var(--panel);border-color:var(--line-hi);margin-top:.7rem}
+.cost h4{margin:1rem 0 .35rem}
+.cost > h4:first-child{margin-top:0}
+.cost .answer{margin:.5rem 0 .2rem}
+.case-body > p{margin:0 0 .5rem}
+.case-body > .cost .answer{margin:.6rem 0 0}
+.cost .answer > div{background:var(--bg)}
+.cost .answer .big{font-size:1.7rem}
+.cost ol.bars{margin-bottom:.4rem;background:var(--bg)}
+section h3{margin:1.3rem 0 .35rem}
+.panel h3{margin-top:0}
+.panel ul{margin:.3rem 0 0;padding-left:1.1rem}
+.panel li{margin:.25rem 0}
+
+/* How the number is built: a left-to-right flow of the calculation steps */
+ol.flow{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem 0;margin:.2rem 0 .7rem;padding:0}
+ol.flow li{display:flex;flex-direction:column;justify-content:center;min-width:0;margin:0;padding:.8rem 1.1rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+ol.flow li + li{margin-left:1.6rem;position:relative}
+ol.flow li + li::before{content:"\2192";position:absolute;left:-1.25rem;top:50%;transform:translateY(-50%);color:var(--accent);font-weight:700}
+ol.flow li:last-child{border-color:var(--accent);background:var(--accent-soft)}
+ol.flow .label{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+ol.flow strong{color:var(--heading);font-size:1.3rem;line-height:1.25;white-space:nowrap}
+ol.flow li:last-child strong{font-size:1.5rem}
+/* Upfront prediction against cost management afterwards */
+.upfront p{margin:.2rem 0 0;font-size:.92rem}
+/* Decision overview: one row per scenario */
+.overview td:first-child a{color:var(--heading);font-weight:700;text-decoration:underline;text-decoration-color:var(--line-hi);text-underline-offset:3px}
+.overview td{font-size:.88rem}
+
+/* Label rows */
+dl{display:grid;grid-template-columns:minmax(8rem,max-content) minmax(0,1fr);gap:.4rem 1.2rem;margin:.5rem 0}
+dt{color:var(--muted);font-size:.85rem;font-weight:700;padding-top:.1rem}
+dd{margin:0;overflow-wrap:anywhere}
+dd ul{margin:0}
+section > dl{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.3rem;margin:.7rem 0}
+
+/* Numbered actions */
+ol.actions{list-style:none;counter-reset:a;margin:0;padding:0 1.2rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+ol.actions li{counter-increment:a;display:flex;flex-wrap:wrap;align-items:flex-start;gap:.5rem .9rem;margin:0;padding:.85rem 0;border-bottom:1px solid var(--line)}
+ol.actions li:last-child{border-bottom:none}
+ol.actions li::before{content:counter(a);flex:0 0 1.8rem;height:1.8rem;border-radius:50%;background:var(--accent);color:var(--heading);font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ol.actions li > div{flex:1 1 16rem;min-width:0}
+ol.actions strong{color:var(--heading)}
+
+details{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin:0 0 2rem}
+summary{padding:.75rem 1.1rem;cursor:pointer;color:var(--focus);font-weight:600;font-size:.9rem;text-decoration:underline;text-underline-offset:3px}
+details pre{border-top:1px solid var(--line);font-size:.78rem}
+/* Detail on request: closed by default, so the page shows the answer and nothing else. */
+details.more{margin:1rem 0 0}
+details.more > summary{padding:.6rem 1rem;font-size:.86rem}
+.more-body{padding:.2rem 1rem 1rem;border-top:1px solid var(--line)}
+.more-body > :first-child{margin-top:.8rem}
+ol.actions p{margin:.2rem 0 0}
+p.upfront-line{margin:1rem 0 0;color:var(--muted);font-size:.9rem}
+p.upfront-line strong{color:var(--heading)}
+
+footer{margin-top:3rem;padding-top:1.2rem;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem}
+footer p{margin:.4rem 0;max-width:80ch}
+footer .sources{margin:.6rem 0;max-width:80ch}
+footer .sources p,footer .sources dl{margin:.25rem 0}
+
+@media (max-width:1100px){
+  ol.flow{flex-direction:column;align-items:flex-start}
+  ol.flow li + li{margin:1.5rem 0 0}
+  ol.flow li + li::before{content:"\2193";left:1.1rem;top:-1.3rem;transform:none}
+  ol.flow strong{white-space:normal}
+}
+@media (max-width:760px){
+  .wrap{padding:0 1rem 3rem}
+  .shell-logo{position:static;display:block;margin:0 0 1rem;width:56px}
+  .kicker{padding-right:0}
+  .answer .big{font-size:1.7rem}
+  dl{grid-template-columns:minmax(0,1fr)}
+  dd{margin-bottom:.4rem}
+  .ladder li{grid-template-columns:minmax(0,1fr)}
+  ol.bars li{grid-template-columns:minmax(0,1fr)}
+  ol.bars .val{text-align:left}
+  .ladder .desc{grid-column:1}
+  table{min-width:34rem}
+}
+
+/* Cost sliders: shown only when the script runs; paper and script-less previews keep the table. */
+.sim-wrap{display:none}
+html.sim-on .sim-wrap{display:block}
+html.sim-on .sim-static{display:none}
+.sim,.sim-sum{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.2rem;margin:.7rem 0}
+.sim h4{margin:0 0 .7rem}
+.sim h4 a{color:inherit;text-decoration-color:var(--line-hi);text-underline-offset:3px}
+.sim-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.7rem 1.6rem}
+.sim label{display:block;font-size:.85rem;color:var(--muted)}
+.sim output{float:right;font-weight:700;color:var(--heading)}
+.sim input{display:block;width:100%;height:1.4rem;margin:.2rem 0 0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+.sim input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sim input::-webkit-slider-runnable-track{height:.4rem;background:var(--line-hi);border-radius:999px}
+.sim input::-webkit-slider-thumb{-webkit-appearance:none;width:1.15rem;height:1.15rem;margin-top:-.38rem;border-radius:50%;background:var(--accent);border:2px solid var(--panel);box-shadow:0 0 0 1px var(--accent)}
+.sim input::-moz-range-track{height:.4rem;background:var(--line-hi);border-radius:999px}
+.sim input::-moz-range-thumb{width:1rem;height:1rem;border-radius:50%;background:var(--accent);border:2px solid var(--panel)}
+.sim .track{position:relative;height:.9rem;margin:1rem 0 .5rem;background:var(--bg);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.sim .fill{position:absolute;top:0;bottom:0;left:0;width:25%;background:var(--accent);border-radius:999px;transition:width .15s}
+.sim-out p,.sim-sum p{margin:0}
+.sim-month,.sim-total{font-size:1.2rem;font-weight:700;color:var(--heading)}
+.sim-sum{border-top:4px solid var(--accent)}
+.sim-sum .label{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin:0 0 .3rem}
+
+/* Print resets every themed token, so a reader's settings never reach the paper. */
+@media print{
+  .sim-wrap{display:none !important}
+  .sim-static{display:block !important}
+  :root{
+    --bg:#f6f7f9; --panel:#ffffff; --ink:#333333; --heading:#212121; --muted:#696969;
+    --line:#e2e5ea; --line-hi:#c9ced7;
+    --accent:#fbce07; --accent-soft:#fff8d9;
+    --slate:#404040; --focus:#335d7d; --red:#dd1d21; --soft:#eef0f3;
+    --good:#0b6a3f; --good-soft:#e6f4ec;
+    --warn:#8a5a00; --warn-soft:#fdf3e0;
+    --bad:#a4262c; --bad-soft:#fbeaeb;
+  }
+  body{background:#ffffff;font-size:11pt}
+  .classification{position:static}
+  nav.toc,.toolbar,.print-hint{display:none}
+  details.more::details-content{content-visibility:visible;display:block;height:auto}
+  .wrap{max-width:none;padding:0}
+  .shell-logo{position:static;display:block;margin:0 0 1rem}
+  .kicker{padding-right:0}
+  article,.panel,.answer > div,.ladder li,ol.bars li,tr,.prompt,.verdict,ol.actions li{break-inside:avoid}
+  h2,h3,h4{break-after:avoid}
+  .tag,.verdict,.answer > div,.ladder li.chosen,.fill,tr.hit td,.case{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@page{margin:14mm}
+</style>
+</head>
+<body>
+<div class="classification">Classification: Not specified - confirm before distribution</div>
+<div class="wrap">
+<header class="head">
+<svg class="shell-logo" width="64" height="64" viewBox="0 0 128 128" role="img" aria-label="Shell" focusable="false"><path fill="none" d="M-12.1.3h141.7V142H-12.1z"/><path d="M56.766 118.605H25.01L22.186 95.14 2.78 81.202c-.882-4.058-1.235-8.292-1.235-12.527C1.544 34.095 29.596 6.22 64 6.22c34.58 0 62.456 28.052 62.456 62.456 0 4.235-.353 8.469-1.235 12.527l-19.23 13.938-3 23.465H71.234l-1.765 1.411c-1.588 1.235-3.528 1.765-5.469 1.765-1.94 0-3.881-.706-5.47-1.765l-1.764-1.411z" fill="none" stroke="#fff" stroke-width="3.087525" stroke-miterlimit="40"/><path d="M56.766 118.605H25.01L22.186 95.14 2.78 81.202c-.882-4.058-1.235-8.292-1.235-12.527C1.544 34.095 29.596 6.22 64 6.22c34.58 0 62.456 28.052 62.456 62.456 0 4.235-.353 8.469-1.235 12.527l-19.23 13.938-3 23.465H71.234l-1.765 1.411c-1.588 1.235-3.528 1.765-5.469 1.765-1.94 0-3.881-.706-5.47-1.765l-1.764-1.411z" fill="#fbce07"/><path d="M56.766 118.605H25.01L22.186 95.14 2.78 81.202c-.882-4.058-1.235-8.292-1.235-12.527C1.544 34.095 29.596 6.22 64 6.22s62.456 28.052 62.456 62.456c0 4.235-.353 8.469-1.235 12.527l-19.23 13.938-3 23.465H71.234l-1.765 1.411c-1.588 1.235-3.528 1.765-5.469 1.765-1.94 0-3.881-.706-5.47-1.765l-1.764-1.411zm1.059-10.939H34.713l-2.294-18.701-19.054-13.762c-.53-2.117-.883-4.41-.883-6.704 0-3.705.706-7.41 2.294-10.762l33.698 34.05-32.64-40.402c1.236-5.293 4.058-9.88 8.116-13.585l29.288 50.635-25.935-55.222c3.352-4.41 8.115-7.763 13.408-9.35L58.707 86.67 45.651 21.216c4.058-2.294 8.469-3.353 13.056-3.353.882 0 1.94 0 2.823.177l2.646 67.925 2.647-67.925c.882-.177 1.94-.177 2.823-.177 4.587 0 8.998 1.235 13.056 3.353L69.646 86.67l17.996-62.985c5.293 1.587 10.056 4.94 13.408 9.35l-26.111 55.4L104.226 37.8c4.058 3.529 6.88 8.292 8.116 13.585l-32.64 40.403L113.4 57.737c1.588 3.352 2.294 7.057 2.294 10.762 0 2.293-.353 4.41-.882 6.704L95.757 88.965l-2.293 18.701H70.528l-3.529 2.47c-.882.706-1.94.883-2.999.883-1.059 0-2.117-.353-3-.883l-3.175-2.47z" fill="#dd1d21" fill-rule="evenodd"/></svg>
+<div class="kicker">Shell Impact MatchMaker | Cost forecast before deployment | version 1.0.0</div>
+<h1>Synthetic weekly project briefing</h1>
+<p class="lead">What this Cowork task is expected to cost, worked out before anyone runs it.</p>
+<p class="status">Internal planning draft - not Shell policy approval</p>
+<div class="meta"><span><b>As of:</b> 2026-11-08</span><span><b>Forecast status:</b> Predicted</span><span><b>Calculator:</b> 2.0.0</span></div>
+<div class="toolbar">
+    <button class="btn" id="expandAll">Expand all</button>
+    <button class="btn" onclick="window.print()">Print / PDF</button>
+  </div>
+<p class="hint print-hint">Folded detail prints with the page. If Print / PDF does nothing here, open this file in your browser.</p>
+</header>
+<nav class="toc" aria-label="Sections"><ul id="tocList"></ul></nav>
+<main>
+<section id="s1" aria-label="In short">
+<h2><span class="n">01</span> In short</h2>
+<div class="verdict"><p><span class="tag predicted">Predicted</span> Before deployment, plan for <strong>USD 36.00 to 84.00 a month</strong> and USD 432.00 to 1,008.00 in the first year at list price. That is 12 runs a month at 300 to 700 credits each.</p></div>
+<div class="answer"><div><span class="label">Plan for, each month (list price)</span><span class="big">USD 36.00 to 84.00</span><span class="small">3,600 to 8,400 credits; 3 users x 4 runs each = 12 runs per month (confirmed)</span></div><div><span class="label">First year</span><span class="big">USD 432.00 to 1,008.00</span><span class="small">43,200 to 100,800 credits; 12 months of runs</span></div><div><span class="label">How firm is this</span><span class="big">Planning estimate</span><span class="small">From Microsoft&#x27;s published planning figures, before anything has run. Not a guarantee.</span></div></div>
+<h3>What a month could cost</h3>
+<ol class="bars" aria-label="What a month could cost"><li class="expected"><span class="name">Expected</span><span class="track"><span class="fill l20 w30"></span></span><span class="val"><strong>USD 36.00 to 84.00</strong> <span class="small">3,600 to 8,400 credits</span></span></li><li class="retries"><span class="name">If every run uses its retry</span><span class="track"><span class="fill l45 w55"></span></span><span class="val"><strong>USD 72.00 to 168.00</strong> <span class="small">7,200 to 16,800 credits</span></span></li><li class="heavier"><span class="name">If the task turns out heavy</span><span class="track"><span class="fill open l50 w50"></span></span><span class="val"><strong>USD 84.00+</strong> <span class="small">8,400+ credits</span></span></li></ol>
+<h3>How the number is built</h3>
+<ol class="flow" aria-label="How the number is built"><li><span class="label">Task size</span><strong>Medium task</strong></li><li><span class="label">Credits per run</span><strong>300 to 700 credits</strong></li><li><span class="label">Runs a month</span><strong>x 12</strong></li><li><span class="label">Credits a month</span><strong>3,600 to 8,400 credits</strong></li><li><span class="label">Money a month (list price)</span><strong>USD 36.00 to 84.00</strong></li></ol>
+<p class="upfront-line"><strong>Upfront, not afterwards:</strong> this forecast is made before the task runs; /cost and the bill show credits only once spent. Credits are the unit Microsoft bills Cowork in; a run is one complete execution of the task.</p>
+</section>
+<section id="s2" aria-label="Where things stand">
+<h2><span class="n">02</span> Where things stand</h2>
+<div class="grid g2"><div class="panel"><h3>The task</h3><ul><li>Read synthetic milestone notes and issue summaries, then draft one project briefing and one list of owner questions for human review.</li><li>3 users x 4 runs each = 12 runs per month (confirmed)</li><li>Task size: medium on Microsoft&#x27;s scale of light, medium and heavy.</li></ul></div><div class="panel"><h3>What the forecast rests on</h3><ul><li>Microsoft's published planning figures, checked 2026-11-08.</li><li>Price: 0.01 USD per credit, Microsoft list price, not a Shell rate.</li><li>Nothing has run: no credits spent, no tenant contacted.</li></ul></div></div>
+<details class="more"><summary>The task as planned: model, sources, tools and limits</summary><div class="more-body"><dl><dt>Task</dt><dd>Read synthetic milestone notes and issue summaries, then draft one project briefing and one list of owner questions for human review.</dd><dt>Model</dt><dd>Auto (organisation default); exact model not disclosed</dd><dt>Sources read</dt><dd>Three synthetic documents of up to ten pages each and one synthetic Teams channel thread from the past week</dd><dt>Outputs produced</dt><dd>One briefing document and one question list, both as drafts</dd><dt>Tools and actions</dt><dd><ul><li>Read SharePoint documents</li><li>Read Teams channel</li><li>Draft Word document</li></ul></dd><dt>Retries / revisions allowed</dt><dd>1 / 1</dd><dt>Planning or set-up</dt><dd>No separate planning or set-up effort was supplied, so none is added.</dd><dt>Usage</dt><dd>3 users x 4 runs each = 12 runs per month (confirmed)</dd></dl><p class="note">Every tool that sends, schedules, moves, shares or changes something needs its own approval at run time. This forecast does not grant it.</p><p class="small">Microsoft Copilot Credits Guide, November 2026 edition, section Copilot Cowork tasks and task types (aka.ms/CopilotCredits/LicensingGuide), guide check attested 2026-11-08. Microsoft's own wording: "These figures are rough planning estimates. Actual credit consumption will vary based on workflows and usage patterns." Microsoft's interactive Credit Estimator showed tighter per-prompt bands at the check date (300 to 500 medium, 500 or more heavy); this brief uses the guide.</p></div></details>
+</section>
+<section id="s3" aria-label="Findings">
+<h2><span class="n">03</span> Findings</h2>
+<div class="table-wrap"><table><thead><tr><th>Finding</th><th>Evidence</th><th>How firm</th></tr></thead><tbody><tr><td>Credits per run: <strong>300 to 700 credits</strong></td><td>Microsoft published planning band for a medium task; Microsoft Copilot Credits Guide, November 2026 edition, Copilot Cowork tasks and task types, guide check attested 2026-11-08</td><td class="nowrap"><span class="tag partial">Planning estimate</span></td></tr><tr><td>Credits per month: <strong>3,600 to 8,400 credits</strong></td><td>3 users x 4 runs each = 12 runs per month (confirmed)</td><td class="nowrap"><span class="tag ">Confirmed volume</span></td></tr><tr><td>First year: <strong>43,200 to 100,800 credits</strong></td><td>12 months of runs</td><td class="nowrap"><span class="tag ">Confirmed volume</span></td></tr><tr><td>Money: <strong>USD 36.00 to 84.00</strong> a month, USD 432.00 to 1,008.00 in the first year</td><td>0.01 USD per credit; Microsoft pay-as-you-go Copilot Credit meter, list price; Microsoft Copilot Credits Guide, November 2026 edition, 2026-11-08. Credits only; licences excluded.</td><td class="nowrap"><span class="tag partial">List price</span></td></tr></tbody></table></div>
+<details class="more"><summary>Why this task size: Microsoft&#x27;s task ladder and the signals</summary><div class="more-body"><ol class="ladder"><li class=""><span class="name">Light task<br><span class="small">100 to 300 credits</span></span><span class="track"><span class="fill l10 w20"></span></span><span class="desc">A handful of knowledge sources, light reasoning, usually one short deliverable. <span class="small">Example: Weekly status update for a team from calendar and priorities.</span></span></li><li class="chosen"><span class="name">Medium task<br><span class="small">300 to 700 credits</span></span><span class="track"><span class="fill l30 w40"></span></span><span class="desc">Many sources over varying timeframes, structured reasoning, two or more deliverables. <span class="small">Example: Customer-meeting preparation: emails, calendar and files into a briefing, a workbook and a presentation.</span></span></li><li class=""><span class="name">Heavy task<br><span class="small">700+ credits</span></span><span class="track"><span class="fill open l70 w30"></span></span><span class="desc">Deep analysis and broad source aggregation over long timeframes, many outputs. <span class="small">Example: Six months of exported usage data analysed into a leadership-ready report.</span></span></li></ol>
+<p>The highest tier triggered by any signal decides the band. Here that is <strong>medium</strong>. The four thresholds are Shell Impact MatchMaker's planning heuristic, deliberately conservative; Microsoft publishes the task descriptions above, not these numbers. Dispute any signal that does not fit the task.</p><div class="table-wrap"><table><thead><tr><th>Signal</th><th>This task</th><th>Tier triggered</th><th>Rule</th></tr></thead><tbody><tr class="hit"><td>Deliverables</td><td>2</td><td>medium</td><td>0-1 light, 2-3 medium, 4+ heavy</td></tr><tr class=""><td>Consequential actions</td><td>0</td><td>light</td><td>0-1 light, 2-5 medium, 6+ heavy</td></tr><tr class="hit"><td>Distinct systems (mail, calendar, Teams, SharePoint or OneDrive, external)</td><td>2</td><td>medium</td><td>1 light, 2-3 medium, 4+ heavy</td></tr><tr class="hit"><td>History covered</td><td>week or project</td><td>medium</td><td>thread or day light, week or project medium, quarter or broad heavy</td></tr></tbody></table></div></div></details>
+<details class="more"><summary>Money and purchasing</summary><div class="more-body"><dl><dt>Rate</dt><dd>0.01 USD per credit</dd><dt>Purchase option</dt><dd>Pay-as-you-go, billed in arrears</dd><dt>Scope</dt><dd>Copilot Credits only, at list price. Not a Shell contract rate; pre-purchase plan discounts of 5 to 20 percent are not applied. Excludes Microsoft Copilot licences, connectors and third-party services.</dd><dt>Source</dt><dd>Microsoft pay-as-you-go Copilot Credit meter, list price; Microsoft Copilot Credits Guide, November 2026 edition, 2026-11-08</dd><dt>First month</dt><dd>USD 36.00 to 84.00</dd><dt>Each following month</dt><dd>USD 36.00 to 84.00</dd><dt>First year</dt><dd>USD 432.00 to 1,008.00</dd></dl><p>This task alone is 14.4 to 33.6 percent of the first pre-purchase plan tier (300,000 credits a year, 5 percent discount in the same guide edition), so below that tier on its own. The purchase option depends on tenant-wide pooled consumption across all Copilot experiences, not on this task.</p></div></details>
+</section>
+<section id="s4" aria-label="Decisions">
+<h2><span class="n">04</span> Decisions and commitments</h2>
+<div class="table-wrap"><table><thead><tr><th>Decision or commitment</th><th>Owner</th><th>Due</th></tr></thead><tbody><tr><td>None recorded. This forecast approves no run, budget or purchase: each run, credit spend, purchase or tenant access needs its own approval.</td><td>Not assigned</td><td class="nowrap"><span class="tag none">No date</span></td></tr></tbody></table></div>
+</section>
+<section id="s5" aria-label="Risks">
+<h2><span class="n">05</span> Risks and blockers</h2>
+<p>Nothing blocks the figures. These could still raise the cost:</p>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Status</th><th>Path forward</th></tr></thead><tbody><tr><td>If every run uses its retry: 600 to 1,400 credits per run, 7,200 to 16,800 credits a month (USD 72.00 to 168.00)</td><td class="nowrap"><span class="tag partial">Open, path known</span></td><td>Keep the retry limit low; the pilot shows how often runs retry.</td></tr><tr><td>If the task turns out heavy: 700+ credits per run, 8,400+ credits a month (USD 84.00+)</td><td class="nowrap"><span class="tag partial">Open, path known</span></td><td>Measure three pilot runs before rollout; they show the real size.</td></tr></tbody></table></div>
+<details class="more"><summary>4 assumptions and limits behind the figures</summary><div class="more-body"><div class="table-wrap"><table><thead><tr><th>Item</th><th>Status</th></tr></thead><tbody><tr><td>Money is at Microsoft&#x27;s list price, not a Shell contract rate</td><td class="nowrap"><span class="tag partial">Assumption: confirm it</span></td></tr><tr><td>Published bands are Microsoft&#x27;s rough planning estimates; measured runs are a minimum-to-maximum of a few observations. Neither is a guaranteed limit.</td><td class="nowrap"><span class="tag none">Accepted limit</span></td></tr><tr><td>Task signals, usage and evidence are user-supplied; the calculator cannot verify or enforce them.</td><td class="nowrap"><span class="tag none">Accepted limit</span></td></tr><tr><td>Licences, connectors and third-party services are billed separately and are not included.</td><td class="nowrap"><span class="tag none">Accepted limit</span></td></tr></tbody></table></div></div></details>
+</section>
+<section id="s6" aria-label="Next actions">
+<h2><span class="n">06</span> Next actions</h2>
+<ol class="actions"><li><div><strong>Replace the list price with a confirmed Shell rate</strong><p class="small">Owner: not assigned &#183; First step: Ask the licence owner for the contracted rate, currency, purchase option and scope.</p></div></li><li><div><strong>After approval: measure three pilot runs</strong><p class="small">Owner: not assigned &#183; First step: After separate approval, run the task three times in isolated sessions with permitted synthetic data and record each /cost total as a measured basis.</p></div></li><li><div><strong>Reconcile against billing</strong><p class="small">Owner: not assigned &#183; First step: After an approved pilot, compare this forecast with the official billing records.</p></div></li></ol>
+</section>
+<details>
+<summary>Machine-readable result (JSON)</summary>
+<pre>{
+  &quot;version&quot;: &quot;2&quot;,
+  &quot;calculator_version&quot;: &quot;2.0.0&quot;,
+  &quot;scenario&quot;: &quot;Synthetic weekly project briefing&quot;,
+  &quot;as_of&quot;: &quot;2026-11-08&quot;,
+  &quot;task&quot;: {
+    &quot;summary&quot;: &quot;Read synthetic milestone notes and issue summaries, then draft one project briefing and one list of owner questions for human review.&quot;,
+    &quot;model&quot;: &quot;Auto (organisation default); exact model not disclosed&quot;,
+    &quot;sources&quot;: &quot;Three synthetic documents of up to ten pages each and one synthetic Teams channel thread from the past week&quot;,
+    &quot;outputs&quot;: &quot;One briefing document and one question list, both as drafts&quot;,
+    &quot;tools&quot;: [
+      &quot;Read SharePoint documents&quot;,
+      &quot;Read Teams channel&quot;,
+      &quot;Draft Word document&quot;
+    ],
+    &quot;max_retries&quot;: 1,
+    &quot;max_revisions&quot;: 1,
+    &quot;signals&quot;: {
+      &quot;deliverables&quot;: 2,
+      &quot;consequential_actions&quot;: 0,
+      &quot;systems&quot;: 2,
+      &quot;history&quot;: &quot;week_project&quot;
+    },
+    &quot;tier&quot;: &quot;medium&quot;,
+    &quot;tier_reasons&quot;: [
+      {
+        &quot;signal&quot;: &quot;deliverables&quot;,
+        &quot;value&quot;: 2,
+        &quot;tier&quot;: &quot;medium&quot;
+      },
+      {
+        &quot;signal&quot;: &quot;consequential_actions&quot;,
+        &quot;value&quot;: 0,
+        &quot;tier&quot;: &quot;light&quot;
+      },
+      {
+        &quot;signal&quot;: &quot;systems&quot;,
+        &quot;value&quot;: 2,
+        &quot;tier&quot;: &quot;medium&quot;
+      },
+      {
+        &quot;signal&quot;: &quot;history&quot;,
+        &quot;value&quot;: &quot;week_project&quot;,
+        &quot;tier&quot;: &quot;medium&quot;
+      }
+    ]
+  },
+  &quot;per_run&quot;: {
+    &quot;status&quot;: &quot;predicted&quot;,
+    &quot;lower_bound_reason&quot;: null,
+    &quot;credits&quot;: [
+      &quot;300&quot;,
+      &quot;700&quot;
+    ],
+    &quot;inclusive_credits&quot;: [
+      &quot;300&quot;,
+      &quot;700&quot;
+    ],
+    &quot;basis&quot;: {
+      &quot;kind&quot;: &quot;published_band&quot;,
+      &quot;label&quot;: &quot;Microsoft published planning band for a medium task&quot;,
+      &quot;source&quot;: &quot;Microsoft Copilot Credits Guide, November 2026 edition, Copilot Cowork tasks and task types&quot;,
+      &quot;as_of&quot;: &quot;2026-11-08&quot;,
+      &quot;sample_size&quot;: null,
+      &quot;scope&quot;: &quot;whole_run&quot;,
+      &quot;includes_planning&quot;: null
+    },
+    &quot;reference_basis&quot;: null,
+    &quot;published_band&quot;: {
+      &quot;tier&quot;: &quot;medium&quot;,
+      &quot;range&quot;: [
+        &quot;300&quot;,
+        &quot;700&quot;
+      ],
+      &quot;edition&quot;: &quot;Microsoft Copilot Credits Guide, November 2026 edition&quot;,
+      &quot;section&quot;: &quot;Copilot Cowork tasks and task types&quot;,
+      &quot;locator&quot;: &quot;aka.ms/CopilotCredits/LicensingGuide&quot;,
+      &quot;disclaimer&quot;: &quot;These figures are rough planning estimates. Actual credit consumption will vary based on workflows and usage patterns.&quot;,
+      &quot;checked_on&quot;: &quot;2026-11-08&quot;,
+      &quot;stale&quot;: false
+    },
+    &quot;planning&quot;: {
+      &quot;treatment&quot;: &quot;none&quot;,
+      &quot;credits&quot;: null,
+      &quot;count&quot;: null
+    },
+    &quot;sensitivity&quot;: {
+      &quot;heavier_tier&quot;: {
+        &quot;tier&quot;: &quot;heavy&quot;,
+        &quot;basis&quot;: &quot;published band&quot;,
+        &quot;credits_per_run&quot;: [
+          &quot;700&quot;,
+          null
+        ],
+        &quot;credits_per_month&quot;: [
+          &quot;8400&quot;,
+          null
+        ]
+      },
+      &quot;retries_exhausted&quot;: {
+        &quot;retries&quot;: 1,
+        &quot;credits_per_run&quot;: [
+          &quot;600&quot;,
+          &quot;1400&quot;
+        ],
+        &quot;credits_per_month&quot;: [
+          &quot;7200&quot;,
+          &quot;16800&quot;
+        ]
+      }
+    }
+  },
+  &quot;monthly&quot;: {
+    &quot;users&quot;: 3,
+    &quot;runs_per_user_per_month&quot;: &quot;4&quot;,
+    &quot;runs&quot;: &quot;12&quot;,
+    &quot;confirmed&quot;: true,
+    &quot;first_month_credits&quot;: [
+      &quot;3600&quot;,
+      &quot;8400&quot;
+    ],
+    &quot;following_month_credits&quot;: [
+      &quot;3600&quot;,
+      &quot;8400&quot;
+    ],
+    &quot;first_year_credits&quot;: [
+      &quot;43200&quot;,
+      &quot;100800&quot;
+    ],
+    &quot;cost&quot;: {
+      &quot;kind&quot;: &quot;published_list&quot;,
+      &quot;currency&quot;: &quot;USD&quot;,
+      &quot;rate_per_credit&quot;: &quot;0.01&quot;,
+      &quot;source&quot;: &quot;Microsoft pay-as-you-go Copilot Credit meter, list price; Microsoft Copilot Credits Guide, November 2026 edition&quot;,
+      &quot;as_of&quot;: &quot;2026-11-08&quot;,
+      &quot;purchase_option&quot;: &quot;Pay-as-you-go, billed in arrears&quot;,
+      &quot;scope&quot;: &quot;Copilot Credits only, at list price. Not a Shell contract rate; pre-purchase plan discounts of 5 to 20 percent are not applied. Excludes Microsoft Copilot licences, connectors and third-party services.&quot;,
+      &quot;first_month&quot;: [
+        &quot;36&quot;,
+        &quot;84&quot;
+      ],
+      &quot;following_month&quot;: [
+        &quot;36&quot;,
+        &quot;84&quot;
+      ],
+      &quot;first_year&quot;: [
+        &quot;432&quot;,
+        &quot;1008&quot;
+      ],
+      &quot;first_year_against_prepurchase_tier_1&quot;: &quot;below&quot;,
+      &quot;first_year_share_of_prepurchase_tier_1_percent&quot;: [
+        &quot;14.4&quot;,
+        &quot;33.6&quot;
+      ],
+      &quot;prepurchase_tier_1_credits&quot;: &quot;300000&quot;
+    }
+  },
+  &quot;benchmark&quot;: null,
+  &quot;calibration&quot;: null,
+  &quot;assumptions&quot;: [
+    &quot;Money is at Microsoft&#x27;s list price, not a Shell contract rate&quot;
+  ],
+  &quot;gaps&quot;: {
+    &quot;task&quot;: [],
+    &quot;details&quot;: [],
+    &quot;monthly&quot;: [],
+    &quot;cost&quot;: [],
+    &quot;calibration&quot;: [
+      &quot;No independent completed-run comparison supplied&quot;
+    ]
+  },
+  &quot;warnings&quot;: [
+    &quot;Published bands are Microsoft&#x27;s rough planning estimates; measured runs are a minimum-to-maximum of a few observations. Neither is a guaranteed limit.&quot;,
+    &quot;Task signals, usage and evidence are user-supplied; the calculator cannot verify or enforce them.&quot;,
+    &quot;Licences, connectors and third-party services are billed separately and are not included.&quot;
+  ]
+}</pre>
+</details>
+</main>
+<footer><p><strong>How this was produced.</strong> Calculated offline by the credit forecast calculator 2.0.0 from the inputs listed under the task as planned. No task was run, no credits were spent and no tenant was contacted.</p><p>Planning guidance only. Prompt instructions do not enforce tenant access, DLP or retention. Publisher and policy approval remain required before distribution.</p><p>Shell Impact MatchMaker 1.0.0</p></footer>
+</div>
+<script>
+  // Block 1 of 3 - table of contents. Self-contained: creates no global anything
+  // other blocks read. Keep under ~1700 characters.
+  (function(){
+    var list = document.getElementById('tocList');
+    if(!list) return;
+    var secs = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+    secs.forEach(function(s){
+      var h = s.querySelector('h2');
+      if(!h) return;
+      var label = h.textContent.replace(/^\s*\d+\s*/,'').trim();
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#' + s.id; a.textContent = label;
+      li.appendChild(a); list.appendChild(li);
+    });
+    var links = Array.prototype.slice.call(list.querySelectorAll('a'));
+    if('IntersectionObserver' in window){
+      var obs = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if(!e.isIntersecting) return;
+          links.forEach(function(l){
+            l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id);
+          });
+        });
+      }, {rootMargin:'-30% 0px -65% 0px'});
+      secs.forEach(function(s){ obs.observe(s); });
+    }
+  })();
+</script>
+<script>
+  // Block 2 of 3 - screen-share concealment. NOT redaction: the text stays in the
+  // file and in the printed page. Disabled entirely for a customer audience.
+  (function(){
+    var root = document.documentElement;
+    var btn = document.getElementById('redact');
+    var count = document.getElementById('sensCount');
+    var n = document.querySelectorAll('[data-sensitive="true"]').length;
+    if(root.getAttribute('data-audience') === 'customer'){
+      if(btn) btn.remove();
+      if(count) count.remove();
+      return;
+    }
+    if(count) count.textContent = n
+      ? n + ' internal-only item' + (n===1?'':'s') + ' - hidden on screen only, still in the file'
+      : '';
+    if(!n && btn) btn.disabled = true;
+    if(btn) btn.addEventListener('click', function(){
+      var on = root.getAttribute('data-redact') === 'on';
+      root.setAttribute('data-redact', on ? 'off' : 'on');
+      btn.setAttribute('aria-pressed', String(!on));
+      btn.textContent = on ? 'Redact for screen share' : 'Show internal-only items';
+    });
+  })();
+</script>
+<script>
+  // Block 3 of 3 - expand every <details> the author added.
+  (function(){
+    var btn = document.getElementById('expandAll');
+    if(!btn) return;
+    var ds = document.querySelectorAll('details');
+    if(!ds.length){ btn.style.display = 'none'; return; }
+    btn.addEventListener('click', function(){
+      var anyClosed = Array.prototype.some.call(ds, function(d){ return !d.open; });
+      Array.prototype.forEach.call(ds, function(d){ d.open = anyClosed; });
+      btn.textContent = anyClosed ? 'Collapse all' : 'Expand all';
+    });
+  })();
+</script>
+</body>
+</html>

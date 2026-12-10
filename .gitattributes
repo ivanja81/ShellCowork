@@ -1,0 +1,5 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+shell-cowork-advisor/** text eol=crlf
+examples/*.html text eol=lf
+*.zip binary
