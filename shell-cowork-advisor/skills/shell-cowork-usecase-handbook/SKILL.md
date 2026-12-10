@@ -10,12 +10,12 @@ description: |
   If the surface is undecided, use shell-platform-fit-survey and
   shell-platform-recommendation. No autonomous operational decisions or execution.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Shell Cowork use-case handbook
 
-Shell Impact MatchMaker v1.0.0. For Shell colleagues and internal adoption teams.
+Shell Impact MatchMaker v1.0.1. For Shell colleagues and internal adoption teams.
 English by default. Local validation draft; not an approved Shell procedure.
 
 Read `references/safety.md`, `references/flow.md`,

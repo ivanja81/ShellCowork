@@ -24,7 +24,7 @@ explicitly authorised destination and confirm readback before claiming saved.
 If earlier state is no longer visible, request it; do not reconstruct it.
 
 ```text
-Shell MatchMaker state | version 1.0.0 | station N | updated DATE
+Shell MatchMaker state | version 1.0.1 | station N | updated DATE
 Purpose / department / live or transcript:
 Scenario IDs and confirmed boundaries:
 OIDCA per scenario:

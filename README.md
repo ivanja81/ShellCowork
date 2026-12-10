@@ -4,7 +4,7 @@ Three Cowork skills for Shell employees and internal adoption teams. English by
 default. Discover useful work, choose a Copilot surface, and turn suitable Cowork
 scenarios into a practical handbook.
 
-**Version 1.0.0 is a local validation draft, not an approved Shell release.**
+**Version 1.0.1 is a local validation draft, not an approved Shell release.**
 The publisher label **IJ Microsoft-Shell** was requested for this project. It is not
 evidence of publisher authorisation, joint endorsement, or policy approval.
 No tenant connection, connector, installation or publishing happens during build.
@@ -48,10 +48,10 @@ python scripts\build_plugin.py --verify
 
 | Output in `dist\` | Intended upload surface, after release approval |
 |---|---|
-| `Shell-Impact-MatchMaker-v1.0.0.zip` | Cowork > Customize > Plugins |
-| `skill-shell-platform-fit-survey-v1.0.0.zip` | Cowork > Customize > Your skills |
-| `skill-shell-platform-recommendation-v1.0.0.zip` | Cowork > Customize > Your skills |
-| `skill-shell-cowork-usecase-handbook-v1.0.0.zip` | Cowork > Customize > Your skills |
+| `Shell-Impact-MatchMaker-v1.0.1.zip` | Cowork > Customize > Plugins |
+| `skill-shell-platform-fit-survey-v1.0.1.zip` | Cowork > Customize > Your skills |
+| `skill-shell-platform-recommendation-v1.0.1.zip` | Cowork > Customize > Your skills |
+| `skill-shell-cowork-usecase-handbook-v1.0.1.zip` | Cowork > Customize > Your skills |
 
 The plugin has `manifest.json` at ZIP root. Each standalone skill has `SKILL.md`
 at ZIP root. Shared references are authored once in
@@ -201,6 +201,7 @@ retention, sensitivity labels and per-action approvals still need real controls.
 
 | Version | Change |
 |---|---|
+| 1.0.1 | The plugin icons are now the Shell pecten instead of a generic step graphic. The build draws both from the pecten paths pinned in `report_kit.py`, with no image library: a 192 px full-colour icon on a white square and a 32 px white-on-transparent outline icon. The build refuses an icon of the wrong size, a colour icon without Shell yellow and red or without a white full-bleed background, and an outline icon that is not white on transparent. No change to the skills or the reports other than the version. |
 | 1.0.0 | First Shell package. Three skills (discovery, recommendation with an upfront Cowork credit brief, handbook), one script-rendered report format with cost sliders, Shell yellow and red with the Shell pecten in the masthead, synthetic energy-workplace examples and an energy boundary for high-impact activities. Developer label **IJ Microsoft-Shell**, the product owner's choice; it is not evidence of publisher authorisation or endorsement by Microsoft or Shell. |
 
 ## Release blockers
@@ -220,11 +221,13 @@ Do not upload or share this draft until all of these are resolved:
    confirmed test environment and exercise discovery, recommendation and handbook
    attachment/readback. Local checks do not prove tenant runtime behaviour.
 
-6. Obtain Shell brand approval for the Shell pecten in the report masthead. The
-   artwork is the pecten file Shell publishes on shell.com, copied unaltered on
+6. Obtain Shell brand approval for the Shell pecten in the report masthead and
+   in the plugin icons. The artwork is the pecten file Shell publishes on shell.com, copied unaltered on
    8 December 2026 by the product owner's decision. That is not a licence
    or an endorsement.
 
-No licensed font is bundled. The red and yellow geometric package icons are not the
-Shell pecten or a corporate mark. The two logo colours are not the official Shell
+No licensed font is bundled. The plugin icons are the Shell pecten, drawn by the
+build from the same pinned paths as the report masthead: `color.png` (192 px,
+full colour on a white square) and `outline.png` (32 px, the one-colour pecten in
+white on transparent, as the manifest requires). The two logo colours are not the official Shell
 brand manual, and no Shell typeface is named or bundled. No Microsoft logo is used in the documents.

@@ -8,7 +8,7 @@
       "DATE": "2026-11-04",
       "CLASSIFICATION": "Not specified - confirm before distribution",
       "SUMMARY": "Synthetic template demonstration, not a Shell assessment.\nA multi-step project briefing is worth exploring. The surface remains provisional until reuse intent and operational readiness are confirmed.\nDo not connect to a tenant or run the workflow from this document.",
-      "SOURCES": "Synthetic fixture only; no operational data, prices or capability checks.\nHeuristic: Shell MatchMaker v1.0.0 scoring reference; 11 weights total 110.\nNo external source was fetched. Model/tool availability and Shell policy remain unverified."
+      "SOURCES": "Synthetic fixture only; no operational data, prices or capability checks.\nHeuristic: Shell MatchMaker v1.0.1 scoring reference; 11 weights total 110.\nNo external source was fetched. Model/tool availability and Shell policy remain unverified."
     },
     "scenarios": [
       {

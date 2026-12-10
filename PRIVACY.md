@@ -7,7 +7,7 @@ and its approved notice must be confirmed before distributing this plugin.
 
 This package contains instructions, two Python standard-library scripts that
 render self-contained HTML reports offline, the Shell logo artwork used in those reports
-and geometric icons. The scripts read only the input they are given and make no
+and the two plugin icons drawn from that same artwork. The scripts read only the input they are given and make no
 network call.
 It registers no connectors, runs no telemetry, and has no independent storage
 service. Local build/test tooling does not send data to a network service.

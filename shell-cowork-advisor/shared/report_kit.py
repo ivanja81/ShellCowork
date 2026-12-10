@@ -21,7 +21,7 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-PLUGIN_VERSION = "1.0.0"  # Kept equal to manifest.json by the test suite.
+PLUGIN_VERSION = "1.0.1"  # Kept equal to manifest.json by the test suite.
 PRODUCT = "Shell Impact MatchMaker"
 DRAFT_STATUS = "Internal planning draft - not Shell policy approval"
 FOOTER_NOTE = (

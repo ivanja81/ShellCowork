@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 import warnings
+import zlib
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -220,12 +221,77 @@ class PackageTests(unittest.TestCase):
             self.assertEqual([path.name for path in output.iterdir()], [name])
             self.assertEqual((output / name).read_bytes(), b"existing")
 
-    def test_icon_geometry_and_alpha(self):
-        for size, outline in ((192, False), (32, True)):
-            data = build.png(size, outline)
+    COLOR_ICON_SHA256 = "f899a956a964b7b4d1ec469c8acd70f4decedcb13f70e471b86c501422dc9c90"
+    OUTLINE_ICON_SHA256 = "eba498f63360d507428550c4356015b93216a2d6b858085a7dd14f07071b44d0"
+
+    @staticmethod
+    def pixels(data):
+        """Decode one of the build's own PNGs: 8-bit RGBA, filter 0 on every row."""
+        size = struct.unpack(">I", data[16:20])[0]
+        idat, index = b"", 8
+        while index < len(data):
+            length = struct.unpack(">I", data[index:index + 4])[0]
+            if data[index + 4:index + 8] == b"IDAT":
+                idat += data[index + 8:index + 8 + length]
+            index += 12 + length
+        raw = zlib.decompress(idat)
+        stride = size * 4 + 1
+        rows = [raw[y * stride:(y + 1) * stride] for y in range(size)]
+        assert all(row[0] == 0 for row in rows)
+        return size, b"".join(row[1:] for row in rows)
+
+    def test_icons_are_the_shell_pecten_at_manifest_sizes(self):
+        color, outline = build.icons()
+        plugin = self.products[f"Shell-Impact-MatchMaker-v{self.manifest['version']}.zip"][1]
+        self.assertEqual((plugin["color.png"], plugin["outline.png"]), (color, outline))
+        for data, size in ((color, 192), (outline, 32)):
             self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
             self.assertEqual(struct.unpack(">II", data[16:24]), (size, size))
-            self.assertEqual(data[25], 6)  # RGBA, including transparent outline background.
+            self.assertEqual(data[25], 6)  # RGBA.
+        # Pinned: a change to the artwork or the renderer shows up here.
+        self.assertEqual(hashlib.sha256(color).hexdigest(), self.COLOR_ICON_SHA256)
+        self.assertEqual(hashlib.sha256(outline).hexdigest(), self.OUTLINE_ICON_SHA256)
+        _, rgba = self.pixels(color)
+        colours = {rgba[i:i + 3] for i in range(0, len(rgba), 4)}
+        self.assertTrue({bytes(build.YELLOW), bytes(build.RED), bytes(build.WHITE)} <= colours)
+        self.assertEqual(set(rgba[3::4]), {255})  # A full-bleed opaque square.
+        for corner in (0, 191 * 4, 191 * 192 * 4, len(rgba) - 4):
+            self.assertEqual(rgba[corner:corner + 3], bytes(build.WHITE))
+        _, rgba = self.pixels(outline)
+        self.assertEqual({rgba[i:i + 3] for i in range(0, len(rgba), 4)}, {bytes(build.WHITE)})
+        alpha = rgba[3::4]
+        self.assertEqual((alpha[0], alpha[31], alpha[-32], alpha[-1]), (0, 0, 0, 0))
+        self.assertGreater(sum(value == 255 for value in alpha), 100)  # Solid pecten, not a smear.
+
+    def test_icons_are_drawn_from_the_pinned_report_artwork(self):
+        body = report_kit().SHELL_LOGO_BODY
+        for fill, (d, rule) in build.logo_paths().items():
+            if fill in ("#fbce07", "#dd1d21"):
+                self.assertIn(f'd="{d}"', body)
+        self.assertEqual(build.logo_paths()["#dd1d21"][1], "evenodd")
+
+    def test_bad_icons_and_path_data_are_rejected_negative_control(self):
+        color, outline = bytearray([255] * 192 * 192 * 4), bytearray([255, 255, 255, 0] * 32 * 32)
+        color[400:403] = bytes(build.YELLOW)
+        color[800:803] = bytes(build.RED)
+        for index in range(403, 1303, 4):  # A solid block away from the corners.
+            outline[index] = 255
+        build.validate_icons(bytes(color), bytes(outline))  # The control itself passes.
+        tinted = bytearray(outline)
+        tinted[500] = 200  # One pixel that is not white.
+        cases = (
+            (bytes(color), bytes(tinted), "white only"),
+            (bytes(color), bytes(outline[:-4]) + b"\xff\xff\xff\xff", "transparent background"),
+            (bytes(color[:-4]) + b"\x00\x00\x00\xff", bytes(outline), "full-bleed white"),
+            (bytes([255] * len(color)), bytes(outline), "yellow or red"),
+        )
+        for bad_color, bad_outline, message in cases:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                build.validate_icons(bad_color, bad_outline)
+        with self.assertRaisesRegex(ValueError, "Unexpected path syntax"):
+            build.flatten("M0 0A5 5 0 0 1 10 10z")  # Arcs are not part of the artwork.
+        with self.assertRaisesRegex(ValueError, "Truncated path data"):
+            build.flatten("M0 0C1 1 2 2z")
 
     def test_unknowns_and_mandatory_screening_contract(self):
         scoring = self.skills[build.SKILLS[1]]["references/scoring.md"].decode()

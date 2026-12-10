@@ -10,12 +10,12 @@ description: |
   Shell-style HTML report. Do not invent tariffs, tool coverage or policy.
   This is planning, not agent authoring or task execution.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Shell platform recommendation
 
-Shell Impact MatchMaker v1.0.0. English by default. For Shell colleagues and adoption
+Shell Impact MatchMaker v1.0.1. English by default. For Shell colleagues and adoption
 teams, not a sales assessment. Local validation draft, not policy approval.
 
 Read `references/safety.md`, `references/flow.md`, `references/scoring.md` and

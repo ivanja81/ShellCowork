@@ -9,12 +9,12 @@ description: |
   Hand confirmed profiles to shell-platform-recommendation. Do not use this
   skill to build agent YAML, publish agents or execute operational workflows.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Shell platform fit survey
 
-Shell Impact MatchMaker v1.0.0. For Shell employees and internal adoption teams.
+Shell Impact MatchMaker v1.0.1. For Shell employees and internal adoption teams.
 English by default. Local validation draft; publisher and policy approval
 remain open. Read `references/safety.md` and `references/flow.md` first.
 Use `references/energy-examples.md` only as synthetic inspiration.

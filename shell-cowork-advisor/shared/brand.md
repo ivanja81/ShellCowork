@@ -41,8 +41,9 @@ Only the script places the logo: once, in the masthead, on a plain light
 surface with clear space around it. Do not retype, trace, redraw, recolour,
 crop, stretch or restyle it, and do not add a second one. No Microsoft logo
 is used; a customer mark next to a vendor mark composes an unapproved
-combined mark. No copyright claim is made. The package's geometric step icon
-is not a trademark. Do not silently add remote images.
+combined mark. No copyright claim is made. The plugin's two icons are drawn by the build
+from the same pinned paths; they are not a licence either. Do not silently
+add remote images.
 
 Display "Internal planning draft - not Shell policy approval" as document status.
 This is not a sensitivity label. Never invent Shell classification names.

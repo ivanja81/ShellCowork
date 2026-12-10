@@ -1,9 +1,12 @@
 """Build deterministic local-draft Cowork archives; never access a tenant."""
 
 import argparse
+import ast
+import functools
 import hashlib
 import io
 import json
+import math
 import re
 import struct
 import sys
@@ -85,35 +88,189 @@ def validate_manifest(manifest):
     require("draft" in manifest["description"]["full"].lower(), "Missing draft disclosure")
 
 
-def png(size, outline=False):
-    """Original geometric steps, not a Shell or Microsoft corporate mark."""
-    pixels = bytearray()
-    for y in range(size):
-        pixels.append(0)
-        for x in range(size):
-            step = any(
-                left <= x / size < right and top <= y / size < 0.79
-                for left, right, top in (
-                    (0.18, 0.34, 0.59), (0.42, 0.58, 0.41), (0.66, 0.82, 0.23)
-                )
-            )
-            pixels.extend(
-                (255, 255, 255, 255) if outline and step
-                else (255, 255, 255, 0) if outline
-                else (251, 206, 7, 255) if step else (221, 29, 33, 255)
-            )
+# The pecten paths ship in report_kit.py, pinned by the test suite. The icons are drawn from
+# those same paths, so the package carries one copy of Shell's artwork, never a redrawn one.
+_PATH_TOKEN = re.compile(r"[MmLlHhVvCcSsZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
+YELLOW, RED, WHITE = (251, 206, 7), (221, 29, 33), (255, 255, 255)
 
+
+def logo_paths(source=SOURCE):
+    """Read the pinned pecten paths from report_kit.py without executing it: fill -> (d, rule)."""
+    tree = ast.parse((source / "shared" / "report_kit.py").read_text(encoding="utf-8"))
+    body = next(
+        ast.literal_eval(node.value) for node in tree.body
+        if isinstance(node, ast.Assign) and [t.id for t in node.targets if isinstance(t, ast.Name)] == ["SHELL_LOGO_BODY"]
+    )
+    paths = {}
+    for attributes in re.findall(r"<path ([^>]*)/>", body):
+        values = dict(re.findall(r'([a-z-]+)="([^"]*)"', attributes))
+        paths[values.get("fill")] = (values["d"], values.get("fill-rule", "nonzero"))
+    require({"#fbce07", "#dd1d21"} <= set(paths), "Pecten paths missing from report_kit.py")
+    return paths
+
+
+def _cubic(p0, p1, p2, p3, steps=24):
+    for k in range(1, steps + 1):
+        t = k / steps
+        u = 1 - t
+        yield (
+            u**3 * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t**3 * p3[0],
+            u**3 * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t**3 * p3[1],
+        )
+
+
+def flatten(d):
+    """Turn SVG path data (M L H V C S Z, absolute and relative) into closed polygons."""
+    require(re.fullmatch(r"[\s,]*", _PATH_TOKEN.sub("", d)) is not None, "Unexpected path syntax")
+    tokens = _PATH_TOKEN.findall(d)
+    polygons, current = [], []
+    pos, command = 0, None
+    x = y = start_x = start_y = 0.0
+    control = None
+
+    def take(count):
+        nonlocal pos
+        chunk = tokens[pos:pos + count]
+        require(len(chunk) == count and not any(t.isalpha() for t in chunk), "Truncated path data")
+        pos += count
+        return [float(t) for t in chunk]
+
+    while pos < len(tokens):
+        if tokens[pos].isalpha():
+            command = tokens[pos]
+            pos += 1
+        require(command is not None, "Path data must start with a command")
+        relative, kind = command.islower(), command.upper()
+        if kind == "Z":
+            require(pos == len(tokens) or tokens[pos].isalpha(), "Numbers after a closepath")
+            if len(current) > 2:
+                polygons.append(current)
+            current, x, y, control = [], start_x, start_y, None
+            continue
+        if kind == "M":
+            dx, dy = take(2)
+            x, y = (x + dx, y + dy) if relative else (dx, dy)
+            if len(current) > 2:
+                polygons.append(current)
+            current, start_x, start_y, control = [(x, y)], x, y, None
+            command = "l" if relative else "L"  # Further pairs after a moveto are linetos.
+            continue
+        if not current:
+            current = [(x, y)]
+        if kind in "LHV":
+            if kind == "L":
+                dx, dy = take(2)
+                x, y = (x + dx, y + dy) if relative else (dx, dy)
+            elif kind == "H":
+                (value,) = take(1)
+                x = x + value if relative else value
+            else:
+                (value,) = take(1)
+                y = y + value if relative else value
+            current.append((x, y))
+            control = None
+            continue
+        if kind == "C":
+            x1, y1, x2, y2, ex, ey = take(6)
+            if relative:
+                x1, y1, x2, y2, ex, ey = x + x1, y + y1, x + x2, y + y2, x + ex, y + ey
+        else:
+            require(kind == "S", f"Unsupported path command: {command}")
+            x2, y2, ex, ey = take(4)
+            if relative:
+                x2, y2, ex, ey = x + x2, y + y2, x + ex, y + ey
+            x1, y1 = (2 * x - control[0], 2 * y - control[1]) if control else (x, y)
+        current.extend(_cubic((x, y), (x1, y1), (x2, y2), (ex, ey)))
+        x, y, control = ex, ey, (x2, y2)
+    if len(current) > 2:
+        polygons.append(current)
+    require(polygons, "Path data draws nothing")
+    return polygons
+
+
+def coverage(polygons, size, scale, offset, rule, samples):
+    """Share of each pixel inside the shape, by supersampled scanlines: deterministic, no library."""
+    edges = []
+    for polygon in polygons:
+        points = [(px * scale + offset[0], py * scale + offset[1]) for px, py in polygon]
+        for (x0, y0), (x1, y1) in zip(points, points[1:] + points[:1]):
+            if y0 != y1:
+                edges.append((x0, y0, x1, y1, 1 if y1 > y0 else -1))
+    counts = [0] * (size * size)
+    grid = size * samples
+    for row in range(grid):
+        sample_y = (row + 0.5) / samples
+        crossings = sorted(
+            (x0 + (sample_y - y0) * (x1 - x0) / (y1 - y0), winding)
+            for x0, y0, x1, y1, winding in edges
+            if y0 <= sample_y < y1 or y1 <= sample_y < y0
+        )
+        base, winding = (row // samples) * size, 0
+        for index, (left, direction) in enumerate(crossings[:-1]):
+            winding += direction
+            if (winding == 0) if rule == "nonzero" else (index % 2):
+                continue
+            first = max(0, math.ceil(left * samples - 0.5))
+            last = min(grid, math.ceil(crossings[index + 1][0] * samples - 0.5))
+            for column in range(first, last):
+                counts[base + column // samples] += 1
+    return [count / (samples * samples) for count in counts]
+
+
+def encode_png(size, rgba):
     def chunk(kind, value):
         return struct.pack(">I", len(value)) + kind + value + struct.pack(
             ">I", zlib.crc32(kind + value) & 0xFFFFFFFF
         )
 
+    rows = b"".join(b"\x00" + bytes(rgba[y * size * 4:(y + 1) * size * 4]) for y in range(size))
     return (
         b"\x89PNG\r\n\x1a\n"
         + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0))
-        + chunk(b"IDAT", zlib.compress(bytes(pixels), 9))
+        + chunk(b"IDAT", zlib.compress(rows, 9))
         + chunk(b"IEND", b"")
     )
+
+
+@functools.lru_cache(maxsize=None)
+def icons(source=SOURCE):
+    """The two manifest icons, drawn from Shell's published pecten paths.
+
+    color.png: 192 x 192, full-bleed white square (the background colour of Shell's own web
+    app manifest), the pecten 112 px wide in the middle, inside the 120 px safe area.
+    outline.png: 32 x 32, the pecten's red path filled white on transparent: the one-colour
+    pecten, as an outline icon must be white on transparent.
+    """
+    paths = logo_paths(source)
+    yellow_d, yellow_rule = paths["#fbce07"]
+    red_d, red_rule = paths["#dd1d21"]
+    yellow = coverage(flatten(yellow_d), 192, 0.875, (40, 40), yellow_rule, 4)
+    red = coverage(flatten(red_d), 192, 0.875, (40, 40), red_rule, 4)
+    color = bytearray()
+    for over_yellow, over_red in zip(yellow, red):
+        pixel = [w + (c - w) * over_yellow for w, c in zip(WHITE, YELLOW)]
+        pixel = [p + (c - p) * over_red for p, c in zip(pixel, RED)]
+        color.extend([int(v + 0.5) for v in pixel] + [255])
+    outline = bytearray()
+    for share in coverage(flatten(red_d), 32, 0.25, (0, 0), red_rule, 16):
+        outline.extend((*WHITE, int(255 * share + 0.5)))
+    validate_icons(bytes(color), bytes(outline))
+    return encode_png(192, color), encode_png(32, outline)
+
+
+def validate_icons(color, outline):
+    """Manifest rules: a square 192 px colour icon and a 32 px white-on-transparent outline."""
+    require(len(color) == 192 * 192 * 4 and len(outline) == 32 * 32 * 4, "Icon size differs")
+    pixels = [tuple(color[i:i + 3]) for i in range(0, len(color), 4)]
+    require(all(color[i] == 255 for i in range(3, len(color), 4)), "Colour icon must be opaque")
+    require(pixels[0] == pixels[-1] == WHITE, "Colour icon must be a full-bleed white square")
+    require(YELLOW in pixels and RED in pixels, "Colour icon lacks Shell yellow or red")
+    require(
+        all(outline[i:i + 3] == bytes(WHITE) for i in range(0, len(outline), 4)),
+        "Outline icon must be white only",
+    )
+    require(outline[3] == outline[-1] == 0, "Outline icon needs a transparent background")
+    require(sum(outline[i] > 0 for i in range(3, len(outline), 4)) > 200, "Outline icon is empty")
 
 
 def validate_skill(name, files, version):
@@ -245,8 +402,8 @@ def outputs(source=SOURCE):
     manifest, raw_manifest, skills = collect(source)
     plugin = {
         "manifest.json": raw_manifest,
-        "color.png": png(192),
-        "outline.png": png(32, outline=True),
+        "color.png": icons(source)[0],
+        "outline.png": icons(source)[1],
     }
     for name, files in skills.items():
         plugin.update({f"skills/{name}/{path}": data for path, data in files.items()})
